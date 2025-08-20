@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miles & Jenson's Golf Quiz</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #004d00, #001a00);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background-image: url('https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1500&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+    .quiz-container {
+      background: rgba(0, 0, 0, 0.8);
+      border-radius: 25px;
+      padding: 35px;
+      max-width: 700px;
+      width: 100%;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.8);
+      animation: fadeIn 1.2s ease;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(40px)}
+      to {opacity: 1; transform: translateY(0)}
+    }
+    h1 {
+      text-align: center;
+      color: #00ff99;
+      font-size: 2.8em;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px #00ff99;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 1.1em;
+      color: #bbb;
+      margin-bottom: 25px;
+    }
+    .question {
+      margin: 20px 0 15px;
+      font-size: 1.4em;
+      font-weight: 600;
+    }
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 1em;
+      background: #fff;
+      color: #222;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    .answers button:hover {
+      background: #00ff99;
+      color: #000;
+      transform: translateX(8px) scale(1.03);
+      box-shadow: 0 0 15px #00ff99;
+    }
+    .feedback {
+      font-weight: bold;
+      margin-top: 15px;
+      font-size: 1.1em;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      margin-top: 25px;
+      color: #00ff99;
+      text-shadow: 0 0 10px #00ff99;
+    }
+    #play-golf {
+      display: none;
+      margin: 30px auto 10px;
+      padding: 14px 24px;
+      font-size: 1.4em;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(45deg, #00ff99, #00cc66);
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    #play-golf:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 20px #00ff99;
+    }
+    .fun-fact {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1em;
+      color: #eee;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+    .progress {
+      height: 10px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #00ff99;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Miles & Jenson's Golf Quiz ⛳</h1>
+    <div class="subtitle">Can you conquer the course with your knowledge?</div>
+    <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
+    <div id="quiz"></div>
+    <div id="score"></div>
+    <div id="funFact" class="fun-fact hidden"></div>
+    <button id="play-golf">Now Go Play Golf! 🏌️‍♂️</button>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "What is the maximum number of clubs you can carry in your golf bag?",
+        options: ["10", "12", "14", "16"],
+        answer: "14",
+        fact: "A golfer can carry up to 14 clubs. Choosing wisely is part of the strategy!"
+      },
+      {
+        question: "What do you call a score of one under par on a hole?",
+        options: ["Birdie", "Bogey", "Eagle", "Par"],
+        answer: "Birdie",
+        fact: "A birdie means you're one stroke under par — a sweet feeling!"
+      },
+      {
+        question: "Which legendary golfer is nicknamed 'The Golden Bear'?",
+        options: ["Jack Nicklaus", "Tiger Woods", "Arnold Palmer", "Rory McIlroy"],
+        answer: "Jack Nicklaus",
+        fact: "Jack Nicklaus won 18 major championships, more than anyone else."
+      },
+      {
+        question: "What surface do you putt on?",
+        options: ["Fairway", "Green", "Rough", "Bunker"],
+        answer: "Green",
+        fact: "The green is the smoothest part of the course — where precision matters most."
+      },
+      {
+        question: "What do you call a score of 3 under par on a single hole?",
+        options: ["Birdie", "Albatross", "Double Eagle", "Eagle"],
+        answer: "Albatross",
+        fact: "An Albatross (or Double Eagle) is extremely rare and a massive achievement!"
+      },
+      {
+        question: "Which major golf tournament is played at Augusta National each year?",
+        options: ["The Masters", "The Open", "US Open", "PGA Championship"],
+        answer: "The Masters",
+        fact: "The Masters is famous for its Green Jacket and beautiful Augusta scenery."
+      }
+    ];
+
+    const quizEl = document.getElementById("quiz");
+    const scoreEl = document.getElementById("score");
+    const playGolfBtn = document.getElementById("play-golf");
+    const factEl = document.getElementById("funFact");
+    const progressBar = document.getElementById("progress-bar");
+
+    let currentQ = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      factEl.classList.add("hidden");
+      if (currentQ < quizData.length) {
+        const qData = quizData[currentQ];
+        quizEl.innerHTML = `
+          <div class="question">${qData.question}</div>
+          <div class="answers">
+            ${qData.options.map(opt => `<button onclick=\"checkAnswer('${opt}')\">${opt}</button>`).join('')}
+          </div>
+          <div class="feedback" id="feedback"></div>
+        `;
+        updateProgress();
+      } else {
+        quizEl.innerHTML = "<h2>Quiz Complete!</h2>";
+        scoreEl.textContent = `You scored ${score} out of ${quizData.length}!`;
+        playGolfBtn.style.display = "block";
+      }
+    }
+
+    function checkAnswer(selected) {
+      const feedbackEl = document.getElementById("feedback");
+      const qData = quizData[currentQ];
+      if (selected === qData.answer) {
+        score++;
+        feedbackEl.textContent = "✅ Correct!";
+        feedbackEl.style.color = "#00ff99";
+      } else {
+        feedbackEl.textContent = `❌ Wrong! The answer is ${qData.answer}.`;
+        feedbackEl.style.color = "#ff4444";
+      }
+      factEl.textContent = qData.fact;
+      factEl.classList.remove("hidden");
+      setTimeout(() => {
+        currentQ++;
+        loadQuestion();
+      }, 2000);
+    }
+
+    function updateProgress() {
+      const progress = ((currentQ) / quizData.length) * 100;
+      progressBar.style.width = progress + "%";
+    }
+
+    playGolfBtn.addEventListener("click", () => {
+      alert("Awesome! Grab some clubs and hit the course! 🏌️");
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
